@@ -1,0 +1,102 @@
+# git: URL examples (text/uri-list: one URL per line, # starts a comment)
+
+# current repository: no authority, no separator
+git:45ae551
+git:45ae5517ac951c34d3d3fd4a09eb7b1ed5454781
+git:main
+git:v1.0
+git:45ae551..d2fca6d
+git:v1.0...main
+git:45ae551:src/roman.c
+git:+/src/roman.c
+
+# local repository by path: empty authority
+git:///Users/alf/Developer/pantheon/-/45ae551
+git:///Users/alf/Developer/pantheon/-/45ae551..d2fca6d
+git:///Users/alf/Developer/pantheon/-/45ae551:src/roman.c
+git:///Users/alf/Developer/pantheon/+/src/roman.c
+
+# remote repository, resolved to a local clone by its remotes
+git://github.com/alfwatt/pantheon/-/45ae551
+git://github.com/alfwatt/pantheon/-/release/+/x
+git://github.com/alfwatt/pantheon/-/main:src/roman.c
+git://github.com/alfwatt/pantheon/+/src/roman.c
+git://github.com/alfwatt/KitBridge.git/+/README.md
+
+# a folder named + in the repository path is escaped (a folder named - can't be named)
+git:///Users/alf/Developer/odd/%2B/repo/-/main
+
+# hints in the query (proposed), a line anchor in the fragment
+git:45ae551?action=reveal
+git:45ae551?action=open
+git://github.com/alfwatt/pantheon/-/45ae551?action=reveal&branch=main
+git://github.com/alfwatt/pantheon/+/src/roman.c#L42
+git://github.com/alfwatt/pantheon/-/45ae551:src/roman.c#L10-L20
+
+# ---- Conversions ----
+# Each group: the git: URL, then what it converts to and from.
+# Lines that aren't URIs, e.g. scp-style clone addresses, are comments.
+
+# clone addresses -> the git: repository URL (drop user, transport, port, .git, trailing /)
+#   git@gitlab.com:team/sub/app.git
+https://gitlab.com/team/sub/app.git
+ssh://git@gitlab.com/team/sub/app.git
+ssh://git@gitlab.example.com:2222/team/app.git
+git+https://gitlab.com/team/sub/app.git#v1.0
+git://gitlab.com/team/sub/app
+git://gitlab.example.com/team/app
+git://gitlab.com/team/sub/app/-/v1.0
+#   /Users/alf/Developer/pantheon and ~/Developer/pantheon (git accepts plain paths)
+file:///Users/alf/Developer/pantheon
+git:///Users/alf/Developer/pantheon
+
+# git: repository URL -> clone address: git:// is git's unauthenticated daemon, which GitHub and
+# GitLab don't serve, so a handler clones a known host over https or ssh, and only when asked
+git://gitlab.com/team/sub/app
+https://gitlab.com/team/sub/app.git
+#   git@gitlab.com:team/sub/app.git
+
+# GitLab: its /-/ separator is the same as git:'s, so nested groups split the same way
+# a commit
+git://gitlab.com/team/sub/app/-/45ae551
+https://gitlab.com/team/sub/app/-/commit/45ae551
+# a branch or tag (GitLab shows a ref as its tree)
+git://gitlab.com/team/sub/app/-/v1.0
+https://gitlab.com/team/sub/app/-/tree/v1.0
+https://gitlab.com/team/sub/app/-/tags/v1.0
+# a range: GitLab's compare is A...B from their merge base, A..B straight
+git://gitlab.com/team/sub/app/-/v1.0...main
+https://gitlab.com/team/sub/app/-/compare/v1.0...main
+git://gitlab.com/team/sub/app/-/v1.0..main
+https://gitlab.com/team/sub/app/-/compare/v1.0..main
+# a file at a revision, with lines: GitLab writes #L10-20, git: writes #L10-L20
+git://gitlab.com/team/sub/app/-/45ae551:src/roman.c#L10-L20
+https://gitlab.com/team/sub/app/-/blob/45ae551/src/roman.c#L10-20
+https://gitlab.com/team/sub/app/-/raw/45ae551/src/roman.c
+# a folder at a revision: a trailing / marks a folder
+git://gitlab.com/team/sub/app/-/main:src/
+https://gitlab.com/team/sub/app/-/tree/main/src
+# a file at HEAD: the web URL names the default branch, from the clone's refs/remotes/<remote>/HEAD
+# (or main, then master); going back, a branch that is the remote's HEAD becomes /+/
+git://gitlab.com/team/sub/app/+/src/roman.c
+https://gitlab.com/team/sub/app/-/blob/main/src/roman.c
+# a branch name with / in it: GitLab's /-/blob/<rev>/<path> can't tell where it ends, git:'s : can
+git://gitlab.com/team/sub/app/-/release/2.0:src/roman.c
+https://gitlab.com/team/sub/app/-/blob/release/2.0/src/roman.c
+
+# GitHub: no separator, so the repository is always owner/name
+git://github.com/alfwatt/pantheon/-/45ae551
+https://github.com/alfwatt/pantheon/commit/45ae551
+git://github.com/alfwatt/pantheon/-/45ae551:src/roman.c#L10-L20
+https://github.com/alfwatt/pantheon/blob/45ae551/src/roman.c#L10-L20
+git://github.com/alfwatt/pantheon/-/v1.0...main
+https://github.com/alfwatt/pantheon/compare/v1.0...main
+git://github.com/alfwatt/pantheon/+/src/roman.c
+https://github.com/alfwatt/pantheon/blob/HEAD/src/roman.c
+
+# gitiles: /+/ is its revision separator, git:'s path separator, so they don't map segment for segment
+git://code.googlesource.com/git/-/HEAD:Documentation/urls.adoc
+git://code.googlesource.com/git/+/Documentation/urls.adoc
+https://code.googlesource.com/git/+/HEAD/Documentation/urls.adoc
+git://code.googlesource.com/git/-/45ae551
+https://code.googlesource.com/git/+/45ae551

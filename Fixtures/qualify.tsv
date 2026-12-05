@@ -1,0 +1,37 @@
+# git: URLs in the current form, qualified by the repository an issue or note is in, as git_url_qualify() does
+# it: the same object, in that repository.
+#
+# Tab-separated, UTF-8.  Blank lines and lines starting with # are skipped; the first other line is the
+# header, and its column names must be exactly these:
+#
+#   url          the git: URL to qualify
+#   repository   the git: URL of the repository to qualify it with
+#   qualified    the qualified URL, as git_url_format() prints it, or "error: " and the exact message
+
+url	repository	qualified
+
+# a commit, a path at a revision, a path at HEAD, a range
+git:45ae551	git://github.com/alfwatt/pantheon	git://github.com/alfwatt/pantheon/-/45ae551
+git:45ae551:src/roman.c	git://github.com/alfwatt/pantheon	git://github.com/alfwatt/pantheon/-/45ae551:src/roman.c
+git:+/src/roman.c	git://github.com/alfwatt/pantheon	git://github.com/alfwatt/pantheon/+/src/roman.c
+git:3ebb52b..c3a3707	git://github.com/alfwatt/pantheon	git://github.com/alfwatt/pantheon/-/3ebb52b..c3a3707
+git:v1.0...main	git://gitlab.com/team/sub/app	git://gitlab.com/team/sub/app/-/v1.0...main
+git:main:src/	git://gitlab.com/team/sub/app	git://gitlab.com/team/sub/app/-/main:src/
+
+# hints and line anchors come along
+git:45ae551:src/roman.c?action=reveal#L10-L20	git://github.com/alfwatt/pantheon	git://github.com/alfwatt/pantheon/-/45ae551:src/roman.c?action=reveal#L10-L20
+
+# a local repository, a port, a + folder
+git:45ae551	git:///Users/alf/Developer/pantheon	git:///Users/alf/Developer/pantheon/-/45ae551
+git:45ae551	git://git.example.com:9418/app	git://git.example.com:9418/app/-/45ae551
+git:main	git://example.com/%2B/app	git://example.com/%2B/app/-/main
+
+# the repository's own object, hints and anchor are ignored
+git:45ae551	git://github.com/alfwatt/pantheon/-/main:README.md?action=open#L4	git://github.com/alfwatt/pantheon/-/45ae551
+
+# a URL that already names its repository is left as it is
+git://gitlab.com/team/app/-/v2.0	git://github.com/alfwatt/pantheon	git://gitlab.com/team/app/-/v2.0
+git:///srv/app/+/README.md	git://github.com/alfwatt/pantheon	git:///srv/app/+/README.md
+
+# the repository must name one
+git:45ae551	git:main	error: the repository to qualify a URL with must be named by a local path or a host

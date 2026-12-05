@@ -1,0 +1,144 @@
+# Input that must be refused, and the exact message each refusal gives.
+#
+# Tab-separated, UTF-8.  Blank lines and lines starting with # are skipped; the first other line is the
+# header, and its column names must be exactly these:
+#
+#   op     parse: git_url_parse() the input
+#          from: git_url_from_web() the input, a web URL or clone address, with no default branch or refs
+#          to-github | to-gitlab | to-gitiles | to-clone: parse the input, which must parse, then convert it
+#          with no default branch
+#   input  the URL or address
+#   error  the message, exactly as the library gives it
+
+op	input	error
+
+# not git: URLs, or naming nothing
+parse	https://github.com/alfwatt/pantheon	not a git: URL
+parse	git:	git: alone names nothing
+parse	git:/45ae551	git:/ must be git:// or git:///
+parse	git://github.com	the URL has no repository path
+parse	git:///	the repository path ends with '/'
+
+# git::<path> is git's index, the staged copy
+parse	git::README.md	git::<path> would be git's index; write git:+/<path> for a path at HEAD
+
+# a folder named - can't be named: %2D is the same as -, and a raw - is a separator
+parse	git:///Users/alf/%2D/repo/-/main	a repository whose path has a folder named '-' can't be named by a git: URL
+parse	git:///Users/alf/%2d/repo	a repository whose path has a folder named '-' can't be named by a git: URL
+from	/Users/alf/-/repo	a repository whose path has a folder named '-' can't be named by a git: URL
+from	ssh://git@example.org/team/-/app.git	a repository whose path has a folder named '-' can't be named by a git: URL
+from	https://example.org/team/-/app.git	'app.git' isn't a page this knows
+from	https://gitlab.com/team/app/-/tree	the web URL names no object
+
+# nothing after a separator
+parse	git:///Users/alf/Developer/pantheon/-	nothing follows '/-/'
+parse	git://github.com/alfwatt/pantheon/-/	nothing follows '/-/'
+parse	git://github.com/alfwatt/pantheon/+	nothing follows '/+/'
+parse	git://github.com/-/main	the repository path is empty
+parse	git:+/	the path is empty
+parse	git:45ae551:	the path is empty
+
+# a trailing / makes a path a folder, but the root folder, an empty path, has no form, and a revision or a
+# repository path can't end with /
+parse	git:main:/	the path has an empty segment
+parse	git:+//	the path has an empty segment
+parse	git:+/src//	the path has an empty segment
+parse	git:main/:src/	the revision has an empty segment
+parse	git:///Users/alf/Developer/pantheon/	the repository path ends with '/'
+parse	git:main:src/#L10	a line anchor needs a file, not a folder
+
+# dot segments, which RFC 3986 normalisation would remove, and empty segments
+parse	git:///a/../b/-/main	the repository path has a '..' segment
+parse	git:///%2E%2E/b	the repository path has a '..' segment
+parse	git:///a/./b	the repository path has a '.' segment
+parse	git:+/src/../../etc/passwd	the path has a '..' segment
+parse	git:main:../x	the path has a '..' segment
+parse	git://github.com/alfwatt/pantheon/+/./README.md	the path has a '.' segment
+parse	git:main/./x	the revision has a '.' segment
+parse	git:+/src//README.md	the path has an empty segment
+parse	git:main/	the revision has an empty segment
+parse	git://github.com/alfwatt/pantheon/	the repository path ends with '/'
+parse	git://github.com//alfwatt/pantheon	the repository path has an empty segment
+parse	git:///a%2Fb/repo	a folder in the repository path can't contain '/'
+
+# revisions and ranges
+parse	git:-x	a revision can't start with '-'
+parse	git:ma%3Ain	a revision can't contain ':'
+parse	git:45ae551..	a range needs a revision on each side
+parse	git:..main	a range needs a revision on each side
+parse	git:a..b..c	a range has one '..' or '...'
+parse	git:a....b	a range has one '..' or '...'
+parse	git:45ae551..d2fca6d:README.md	a path is at one revision, not a range
+
+# each side of a range is a revision on its own: not starting with '-' or '/', not ending with '/', and with no
+# empty, . or .. segment
+parse	git:a../b	the second revision of the range can't start with '/'
+parse	git:a.../b	the second revision of the range can't start with '/'
+parse	git:a..-x	the second revision of the range can't start with '-'
+parse	git:a/..b	the first revision of the range can't end with '/'
+parse	git:a..b/	the second revision of the range can't end with '/'
+parse	git:a//b..c	the first revision of the range has an empty segment
+parse	git:a/./b..c	the first revision of the range has a '.' segment
+parse	git:a..b/./c	the second revision of the range has a '.' segment
+parse	git://gitlab.com/team/app/-/v1.0.../main	the second revision of the range can't start with '/'
+
+# the authority
+parse	git://git@github.com/alfwatt/pantheon	a git: URL can't name a user
+parse	git://github.com:0/alfwatt/pantheon	bad port in the authority
+parse	git://github.com:080/alfwatt/pantheon	bad port in the authority
+parse	git://github.com:70000/alfwatt/pantheon	the port is out of range
+parse	git://github.com:/alfwatt/pantheon	bad port in the authority
+parse	git://github.com:ssh/alfwatt/pantheon	bad port in the authority
+parse	git://[zz]/srv/app	bad IPv6 address in the host
+parse	git://[1::2::3]/srv/app	bad IPv6 address in the host
+parse	git://[fe80::1%25en0]/srv/app	bad IPv6 address in the host
+parse	git://git%68ub.com/alfwatt/pantheon	'%' can't be in the host
+
+# characters and escapes
+parse	git:main ref	byte 0x20 in the revision must be %-escaped
+parse	git:+/a b	byte 0x20 in the path must be %-escaped
+parse	git:HEAD^	'^' in the revision must be written %5E
+parse	git:+/a%2	incomplete %-escape in the path
+parse	git:+/a%zz	bad %-escape '%zz' in the path
+parse	git:+/a%00b	control character %00 in the path
+parse	git:+/a%0Ab	control character %0A in the path
+
+# hints and anchors
+parse	git:main?	the query is empty
+parse	git:main?=x	the query has a hint with no name
+parse	git:main?a&&b	the query has a hint with no name
+parse	git:45ae551#L10	a line anchor needs a path
+parse	git://github.com/alfwatt/pantheon#L10	a line anchor needs a path
+parse	git:+/README.md#L0	the fragment must be a line anchor, #L<n> or #L<n>-L<m>
+parse	git:+/README.md#L10-20	the fragment must be a line anchor, #L<n> or #L<n>-L<m>
+parse	git:+/README.md#readme	the fragment must be a line anchor, #L<n> or #L<n>-L<m>
+parse	git:+/README.md#	the fragment must be a line anchor, #L<n> or #L<n>-L<m>
+parse	git:+/README.md#L20-L10	a line range must end after it starts
+parse	git:+/README.md#L10-L10	a line range must end after it starts
+
+# clone addresses and web URLs
+from	~/Developer/pantheon	expand '~' in '~/Developer/pantheon' first
+from	Developer/pantheon	'Developer/pantheon' is a relative path; make it absolute first
+from	git+ssh://git@github.com:npm/cli#semver:^5.0	#semver: is a range of versions, not a revision
+from	ftp://example.org/app.git	unknown transport 'ftp'
+from	file://server/srv/app.git	file:// names a path on this computer, not on 'server'
+from	https://github.com/alfwatt/pantheon/issues/1	'issues' isn't a page this knows
+from	https://gitlab.com/team/app/-/compare/main	a compare page needs A..B or A...B
+from	https://gitlab.com/team/app/-/commit/45ae551/x	a commit page names one commit
+
+# a page on a web host this doesn't know, with no /-/, /+/ or /+log/: a page's name after <owner>/<name> and
+# before the last segment isn't taken as part of a repository's path
+from	https://codeberg.org/owner/repo/src/branch/main/README.md	'src' looks like a page on a web host this doesn't know
+from	https://bitbucket.org/owner/repo/src/main/README.md	'src' looks like a page on a web host this doesn't know
+from	https://ghe.example.com/owner/repo/blob/main/README.md	'blob' looks like a page on a web host this doesn't know
+from	https://gitlab.example.com/team/app/blob/main/README.md	'blob' looks like a page on a web host this doesn't know
+from	https://gitlab.example.com/team/app/tree/main	'tree' looks like a page on a web host this doesn't know
+from	https://example.org/team/app/commits/main	'commits' looks like a page on a web host this doesn't know
+
+# conversions that can't be made
+to-gitlab	git://gitlab.com/team/sub/app/+/src/roman.c	a /+/ path on GitLab needs the default branch
+to-github	git://gitlab.com/team/sub/app/-/main	a GitHub repository is <owner>/<name>, not '/team/sub/app'
+to-github	git:45ae551	only a git://<host>/ URL has a web page
+to-gitlab	git:///Users/alf/Developer/pantheon/-/45ae551	only a git://<host>/ URL has a web page
+to-gitiles	git://code.googlesource.com/git/-/v1.0...main	gitiles shows A..B, not A...B
+to-clone	git:45ae551	the current repository has no clone address

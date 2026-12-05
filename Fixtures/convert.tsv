@@ -1,0 +1,139 @@
+# git: URLs and the clone addresses and web URLs they convert to and from.
+#
+# Tab-separated, UTF-8.  Blank lines and lines starting with # are skipped; the first other line is the
+# header, and its column names must be exactly these:
+#
+#   git      the git: URL, in its normal form
+#   way      = both ways; > git: to the address only; < the address to git: only
+#   host     clone | github | gitlab | gitiles: what kind of address it is
+#   address  the clone address or web URL
+#   head     the remote's default branch, if the caller knows it: on GitLab a /+/ path names it, and a web URL
+#            for a file or folder on it converts back to /+/
+#   refs     the clone's short ref names, separated by spaces: going to the web, a ref named like a SHA is shown
+#            as a ref, not a commit; coming back, they split a web URL's <rev>/<path>
+#
+# A git: path ending in / is a folder, shown on GitHub's and GitLab's tree page; without one it is a file.
+#
+# Trailing empty cells may be left out.  For > the test calls git_url_to_clone() or git_url_to_web(); for < it
+# calls git_url_from_clone() for a clone address and git_url_from_web() for a web URL, then prints the result.
+#
+# Every URL in the Conversions section of examples.uri must be here: test-git-url run-fixtures checks.
+
+git	way	host	address	head	refs
+
+# examples.uri: clone addresses to the git: repository URL (drop user, transport, port, .git, trailing /)
+git://gitlab.com/team/sub/app	<	clone	git@gitlab.com:team/sub/app.git
+git://gitlab.com/team/sub/app	=	clone	https://gitlab.com/team/sub/app.git
+git://gitlab.com/team/sub/app	<	clone	ssh://git@gitlab.com/team/sub/app.git
+git://gitlab.example.com/team/app	<	clone	ssh://git@gitlab.example.com:2222/team/app.git
+git://gitlab.com/team/sub/app/-/v1.0	<	clone	git+https://gitlab.com/team/sub/app.git#v1.0
+git:///Users/alf/Developer/pantheon	<	clone	file:///Users/alf/Developer/pantheon
+git:///Users/alf/Developer/pantheon	=	clone	/Users/alf/Developer/pantheon
+
+# more clone addresses: npm's forms (its ssh://host:owner/name isn't a port), a trailing /, an upper-case host,
+# the .git folder of a work tree, a bare repository's .git, IPv6
+git://github.com/npm/cli/-/v1.0.27	<	clone	ssh://git@github.com:npm/cli.git#v1.0.27
+git://github.com/npm/cli/-/v1.0.27	<	clone	git://github.com/npm/cli.git#v1.0.27
+git://github.com/npm/cli	<	clone	git+https://isaacs@github.com/npm/cli.git
+git://gitlab.com/team/sub/app	<	clone	https://GitLab.com/team/sub/app/
+git:///Users/alf/Developer/pantheon	<	clone	/Users/alf/Developer/pantheon/.git/
+git:///srv/app.git	=	clone	/srv/app.git
+git://[::1]/srv/app	<	clone	ssh://git@[::1]:22/srv/app.git
+
+# git: repository URL to clone address: https for every host, since git:// is unauthenticated and rarely served;
+# gitiles without .git; the port, which is git://'s, and the object are dropped
+git://github.com/alfwatt/KitBridge	=	clone	https://github.com/alfwatt/KitBridge.git
+git://github.com/alfwatt/KitBridge.git/+/README.md	>	clone	https://github.com/alfwatt/KitBridge.git
+git://code.googlesource.com/git	=	clone	https://code.googlesource.com/git
+git://gitlab.example.com/team/app	=	clone	https://gitlab.example.com/team/app.git
+git://example.org:8080/team/app	>	clone	https://example.org/team/app.git
+git://[::1]:9418/srv/app/-/main	>	clone	https://[::1]/srv/app.git
+
+# examples.uri: GitLab, whose /-/ separator is git:'s
+git://gitlab.com/team/sub/app/-/45ae551	=	gitlab	https://gitlab.com/team/sub/app/-/commit/45ae551
+git://gitlab.com/team/sub/app/-/v1.0	=	gitlab	https://gitlab.com/team/sub/app/-/tree/v1.0
+git://gitlab.com/team/sub/app/-/v1.0	<	gitlab	https://gitlab.com/team/sub/app/-/tags/v1.0
+git://gitlab.com/team/sub/app/-/v1.0...main	=	gitlab	https://gitlab.com/team/sub/app/-/compare/v1.0...main
+git://gitlab.com/team/sub/app/-/v1.0..main	=	gitlab	https://gitlab.com/team/sub/app/-/compare/v1.0..main
+git://gitlab.com/team/sub/app/-/45ae551:src/roman.c#L10-L20	=	gitlab	https://gitlab.com/team/sub/app/-/blob/45ae551/src/roman.c#L10-20
+git://gitlab.com/team/sub/app/-/45ae551:src/roman.c	<	gitlab	https://gitlab.com/team/sub/app/-/raw/45ae551/src/roman.c
+git://gitlab.com/team/sub/app/-/main:src/	=	gitlab	https://gitlab.com/team/sub/app/-/tree/main/src
+git://gitlab.com/team/sub/app/+/src/roman.c	=	gitlab	https://gitlab.com/team/sub/app/-/blob/main/src/roman.c	main
+git://gitlab.com/team/sub/app/-/release/2.0:src/roman.c	=	gitlab	https://gitlab.com/team/sub/app/-/blob/release/2.0/src/roman.c	main	main release/2.0 v1.0
+
+# GitLab: without the refs, a branch with / is cut at its first segment; with the default branch, a folder on
+# it is a /+/ path too; a folder on a branch with /; GitLab's single line
+git://gitlab.com/team/sub/app/-/release:2.0/src/roman.c	<	gitlab	https://gitlab.com/team/sub/app/-/blob/release/2.0/src/roman.c
+git://gitlab.com/team/sub/app/+/src/	=	gitlab	https://gitlab.com/team/sub/app/-/tree/main/src	main
+git://gitlab.com/team/sub/app/+/src	=	gitlab	https://gitlab.com/team/sub/app/-/blob/main/src	main
+git://gitlab.com/team/sub/app/-/release/2.0:src/	=	gitlab	https://gitlab.com/team/sub/app/-/tree/release/2.0/src	main	main release/2.0
+git://gitlab.com/team/sub/app/+/src/roman.c#L42	=	gitlab	https://gitlab.com/team/sub/app/-/blob/main/src/roman.c#L42	main
+git://gitlab.com/team/sub/app	<	gitlab	https://gitlab.com/team/sub/app
+
+# a web URL with no separator is a repository, even with a page's name as its last segment, or before the
+# third segment (a host this doesn't know is refused only for a page after <owner>/<name>: invalid.tsv)
+git://example.org/team/src	<	gitlab	https://example.org/team/src
+git://example.org/blob/app	<	gitlab	https://example.org/blob/app
+git://example.org/team/app/blob	<	gitlab	https://example.org/team/app/blob
+
+# examples.uri: GitHub, whose repository is always <owner>/<name>
+git://github.com/alfwatt/pantheon/-/45ae551	=	github	https://github.com/alfwatt/pantheon/commit/45ae551
+git://github.com/alfwatt/pantheon/-/45ae551:src/roman.c#L10-L20	=	github	https://github.com/alfwatt/pantheon/blob/45ae551/src/roman.c#L10-L20
+git://github.com/alfwatt/pantheon/-/v1.0...main	=	github	https://github.com/alfwatt/pantheon/compare/v1.0...main
+git://github.com/alfwatt/pantheon/+/src/roman.c	=	github	https://github.com/alfwatt/pantheon/blob/HEAD/src/roman.c
+
+# GitHub: the repository alone, a ref's tree and release, a file on a branch with and without knowing the default
+# branch, .git dropped, hints dropped
+git://github.com/alfwatt/pantheon	=	github	https://github.com/alfwatt/pantheon
+git://github.com/alfwatt/pantheon/-/v1.0	=	github	https://github.com/alfwatt/pantheon/tree/v1.0
+git://github.com/alfwatt/pantheon/-/v1.0	<	github	https://github.com/alfwatt/pantheon/releases/tag/v1.0
+git://github.com/alfwatt/pantheon/-/main:src/roman.c	=	github	https://github.com/alfwatt/pantheon/blob/main/src/roman.c
+git://github.com/alfwatt/pantheon/+/src/roman.c	<	github	https://github.com/alfwatt/pantheon/blob/main/src/roman.c	main
+git://github.com/alfwatt/pantheon/+/src/roman.c#L42	=	github	https://github.com/alfwatt/pantheon/blob/HEAD/src/roman.c#L42
+git://github.com/alfwatt/KitBridge.git/+/README.md	>	github	https://github.com/alfwatt/KitBridge/blob/HEAD/README.md
+git://github.com/alfwatt/pantheon/-/45ae551?action=reveal&branch=main	>	github	https://github.com/alfwatt/pantheon/commit/45ae551
+
+# GitHub's column anchors, #L10C3-L20C9 and #L10C3: the columns are dropped, and the lines kept
+git://github.com/alfwatt/pantheon/-/main:src/roman.c#L10-L20	<	github	https://github.com/alfwatt/pantheon/blob/main/src/roman.c#L10C3-L20C9
+git://github.com/alfwatt/pantheon/-/main:src/roman.c#L10	<	github	https://github.com/alfwatt/pantheon/blob/main/src/roman.c#L10C3
+git://github.com/alfwatt/pantheon/-/main:src/roman.c#L10	<	github	https://github.com/alfwatt/pantheon/blob/main/src/roman.c#L10C3-L10C9
+git://github.com/alfwatt/pantheon/-/main:src/roman.c#L10-L20	<	github	https://github.com/alfwatt/pantheon/blob/main/src/roman.c#L10-L20C9
+
+# examples.uri: gitiles, where /+/ separates the revision, and git:'s /+/ is a path at HEAD
+git://code.googlesource.com/git/-/HEAD:Documentation/urls.adoc	>	gitiles	https://code.googlesource.com/git/+/HEAD/Documentation/urls.adoc
+git://code.googlesource.com/git/+/Documentation/urls.adoc	=	gitiles	https://code.googlesource.com/git/+/HEAD/Documentation/urls.adoc
+git://code.googlesource.com/git/-/45ae551	=	gitiles	https://code.googlesource.com/git/+/45ae551
+
+# gitiles: a ref, a log range, and a line, which gitiles writes #<n> with no range
+git://code.googlesource.com/git/-/v1.0	=	gitiles	https://code.googlesource.com/git/+/v1.0
+git://code.googlesource.com/git/-/v1.0..main	=	gitiles	https://code.googlesource.com/git/+log/v1.0..main
+git://code.googlesource.com/git/+/Documentation/urls.adoc#L42	=	gitiles	https://code.googlesource.com/git/+/HEAD/Documentation/urls.adoc#42
+git://code.googlesource.com/git/+/Documentation/urls.adoc#L10-L20	>	gitiles	https://code.googlesource.com/git/+/HEAD/Documentation/urls.adoc#10
+
+# gitiles: a folder keeps its trailing /, which is how gitiles writes one; without it, a path is a file
+git://code.googlesource.com/git/+/Documentation/	=	gitiles	https://code.googlesource.com/git/+/HEAD/Documentation/
+git://code.googlesource.com/git/-/v1.0:Documentation/	=	gitiles	https://code.googlesource.com/git/+/v1.0/Documentation/
+
+# gitiles' usual form names a branch or tag in full: after refs/heads/ or refs/tags/ the refs match, or else the
+# next segment is the name, and the revision keeps the prefix; a path at refs/heads/<default branch> is a /+/ path
+git://code.googlesource.com/git/-/refs/heads/master:Documentation/urls.adoc	=	gitiles	https://code.googlesource.com/git/+/refs/heads/master/Documentation/urls.adoc
+git://code.googlesource.com/git/+/Documentation/urls.adoc	<	gitiles	https://code.googlesource.com/git/+/refs/heads/master/Documentation/urls.adoc	master
+git://code.googlesource.com/git/-/refs/heads/release/2.0:Documentation/	=	gitiles	https://code.googlesource.com/git/+/refs/heads/release/2.0/Documentation/	master	master release/2.0
+git://code.googlesource.com/git/-/refs/heads/release:2.0/Documentation/	<	gitiles	https://code.googlesource.com/git/+/refs/heads/release/2.0/Documentation/
+git://code.googlesource.com/git/-/refs/tags/v2.0:Documentation/urls.adoc	=	gitiles	https://code.googlesource.com/git/+/refs/tags/v2.0/Documentation/urls.adoc	master	master v2.0
+git://code.googlesource.com/git/-/refs/heads/master	=	gitiles	https://code.googlesource.com/git/+/refs/heads/master
+
+# folders on GitHub: the tree page, and a blob URL ending in /; a folder's line anchor is dropped
+git://github.com/alfwatt/pantheon/-/main:src/	=	github	https://github.com/alfwatt/pantheon/tree/main/src
+git://github.com/alfwatt/pantheon/+/src/	=	github	https://github.com/alfwatt/pantheon/tree/HEAD/src
+git://github.com/alfwatt/pantheon/-/main:src/	<	github	https://github.com/alfwatt/pantheon/blob/main/src/
+git://github.com/alfwatt/pantheon/-/main:src/	<	github	https://github.com/alfwatt/pantheon/tree/main/src#L10
+
+# a commit or a ref: 7 to 64 hex digits is a commit, unless the clone has a ref with exactly that name; fewer
+# than 7 is a ref; a range or a path needs no guess
+git://github.com/alfwatt/pantheon/-/cafe123	>	github	https://github.com/alfwatt/pantheon/commit/cafe123
+git://github.com/alfwatt/pantheon/-/cafe123	>	github	https://github.com/alfwatt/pantheon/tree/cafe123		main cafe123
+git://github.com/alfwatt/pantheon/-/cafe123	>	github	https://github.com/alfwatt/pantheon/commit/cafe123		main cafe1234
+git://gitlab.com/team/sub/app/-/deadbeef	>	gitlab	https://gitlab.com/team/sub/app/-/tree/deadbeef		deadbeef
+git://github.com/alfwatt/pantheon/-/45ae5517ac951c34d3d3fd4a09eb7b1ed5454781	=	github	https://github.com/alfwatt/pantheon/commit/45ae5517ac951c34d3d3fd4a09eb7b1ed5454781
+git://github.com/alfwatt/pantheon/-/abc123	=	github	https://github.com/alfwatt/pantheon/tree/abc123

@@ -1,0 +1,125 @@
+# git: URLs that parse, the parts each parses into, and its normal form.
+#
+# Tab-separated, UTF-8.  Blank lines and lines starting with # are skipped; the first other line is the
+# header, and its column names must be exactly these:
+#
+#   url         the git: URL
+#   form        current | local | remote: no authority, an empty one (git:///), or a host
+#   host        lowercased; an IPv6 address keeps its brackets
+#   port        decimal
+#   repository  the repository path, percent-decoded (%2B is a folder named +)
+#   separator   object (/-/) | path (/+/); in the current form, the one implied by git:<rev> or git:+/<path>
+#   rev         the revision, percent-decoded; a range keeps its .. or ...
+#   range       .. | ...
+#   path        the path, percent-decoded
+#   query       the hints as the normal form writes them, without the ?
+#   lines       the line anchor as written in the fragment, L<n> or L<n>-L<m>
+#   normal      the URL printed back, normalised; = when that is the url itself
+#
+# An empty cell is a part the URL doesn't have.  Trailing empty cells may be left out.  Each normal form must
+# also parse, and print as itself.
+#
+# Every git: URL in examples.uri must be here: test-git-url run-fixtures checks.
+
+url	form	host	port	repository	separator	rev	range	path	query	lines	normal
+
+# examples.uri: the current repository, no authority and no separator
+git:45ae551	current				object	45ae551					=
+git:45ae5517ac951c34d3d3fd4a09eb7b1ed5454781	current				object	45ae5517ac951c34d3d3fd4a09eb7b1ed5454781					=
+git:main	current				object	main					=
+git:v1.0	current				object	v1.0					=
+git:45ae551..d2fca6d	current				object	45ae551..d2fca6d	..				=
+git:v1.0...main	current				object	v1.0...main	...				=
+git:release/1..release/2	current				object	release/1..release/2	..				=
+git:release/1...refs/heads/main	current				object	release/1...refs/heads/main	...				=
+git:45ae551:src/roman.c	current				object	45ae551		src/roman.c			=
+git:+/src/roman.c	current				path			src/roman.c			=
+
+# examples.uri: a local repository by its path, an empty authority
+git:///Users/alf/Developer/pantheon/-/45ae551	local			/Users/alf/Developer/pantheon	object	45ae551					=
+git:///Users/alf/Developer/pantheon/-/45ae551..d2fca6d	local			/Users/alf/Developer/pantheon	object	45ae551..d2fca6d	..				=
+git:///Users/alf/Developer/pantheon/-/45ae551:src/roman.c	local			/Users/alf/Developer/pantheon	object	45ae551		src/roman.c			=
+git:///Users/alf/Developer/pantheon/+/src/roman.c	local			/Users/alf/Developer/pantheon	path			src/roman.c			=
+
+# examples.uri: a remote repository; the first /-/ or /+/ ends it, so release/+/x needs no escaping
+git://github.com/alfwatt/pantheon/-/45ae551	remote	github.com		/alfwatt/pantheon	object	45ae551					=
+git://github.com/alfwatt/pantheon/-/release/+/x	remote	github.com		/alfwatt/pantheon	object	release/+/x					=
+git://github.com/alfwatt/pantheon/-/main:src/roman.c	remote	github.com		/alfwatt/pantheon	object	main		src/roman.c			=
+git://github.com/alfwatt/pantheon/+/src/roman.c	remote	github.com		/alfwatt/pantheon	path			src/roman.c			=
+git://github.com/alfwatt/KitBridge.git/+/README.md	remote	github.com		/alfwatt/KitBridge.git	path			README.md			=
+
+# examples.uri: a folder named + is escaped
+git:///Users/alf/Developer/odd/%2B/repo/-/main	local			/Users/alf/Developer/odd/+/repo	object	main					=
+
+# examples.uri: hints in the query, a line anchor in the fragment
+git:45ae551?action=reveal	current				object	45ae551			action=reveal		=
+git:45ae551?action=open	current				object	45ae551			action=open		=
+git://github.com/alfwatt/pantheon/-/45ae551?action=reveal&branch=main	remote	github.com		/alfwatt/pantheon	object	45ae551			action=reveal&branch=main		=
+git://github.com/alfwatt/pantheon/+/src/roman.c#L42	remote	github.com		/alfwatt/pantheon	path			src/roman.c		L42	=
+git://github.com/alfwatt/pantheon/-/45ae551:src/roman.c#L10-L20	remote	github.com		/alfwatt/pantheon	object	45ae551		src/roman.c		L10-L20	=
+
+# examples.uri: the git: URLs in its Conversions section
+git://gitlab.com/team/sub/app	remote	gitlab.com		/team/sub/app							=
+git://gitlab.example.com/team/app	remote	gitlab.example.com		/team/app							=
+git://gitlab.com/team/sub/app/-/v1.0	remote	gitlab.com		/team/sub/app	object	v1.0					=
+git:///Users/alf/Developer/pantheon	local			/Users/alf/Developer/pantheon							=
+git://gitlab.com/team/sub/app/-/45ae551	remote	gitlab.com		/team/sub/app	object	45ae551					=
+git://gitlab.com/team/sub/app/-/v1.0...main	remote	gitlab.com		/team/sub/app	object	v1.0...main	...				=
+git://gitlab.com/team/sub/app/-/v1.0..main	remote	gitlab.com		/team/sub/app	object	v1.0..main	..				=
+git://gitlab.com/team/sub/app/-/45ae551:src/roman.c#L10-L20	remote	gitlab.com		/team/sub/app	object	45ae551		src/roman.c		L10-L20	=
+git://gitlab.com/team/sub/app/-/main:src/	remote	gitlab.com		/team/sub/app	object	main		src/			=
+git://gitlab.com/team/sub/app/+/src/roman.c	remote	gitlab.com		/team/sub/app	path			src/roman.c			=
+git://gitlab.com/team/sub/app/-/release/2.0:src/roman.c	remote	gitlab.com		/team/sub/app	object	release/2.0		src/roman.c			=
+git://github.com/alfwatt/pantheon/-/v1.0...main	remote	github.com		/alfwatt/pantheon	object	v1.0...main	...				=
+git://code.googlesource.com/git/-/HEAD:Documentation/urls.adoc	remote	code.googlesource.com		/git	object	HEAD		Documentation/urls.adoc			=
+git://code.googlesource.com/git/+/Documentation/urls.adoc	remote	code.googlesource.com		/git	path			Documentation/urls.adoc			=
+git://code.googlesource.com/git/-/45ae551	remote	code.googlesource.com		/git	object	45ae551					=
+
+# normalising: hex digits in upper case, the scheme and host in lower case, unreserved characters unescaped
+git:///Users/alf/Developer/odd/%2b/repo/-/main	local			/Users/alf/Developer/odd/+/repo	object	main					git:///Users/alf/Developer/odd/%2B/repo/-/main
+git://GitHub.com/alfwatt/pantheon	remote	github.com		/alfwatt/pantheon							git://github.com/alfwatt/pantheon
+GIT:45ae551	current				object	45ae551					git:45ae551
+git:%7E1	current				object	~1					git:~1
+
+# a bare repository keeps its .git
+git:///srv/repo.git/-/main	local			/srv/repo.git	object	main					=
+
+# authorities with a port, and an IPv6 address
+git://[::1]:9418/srv/app/-/main	remote	[::1]	9418	/srv/app	object	main					=
+git://example.org:8080/team/app/+/README.md	remote	example.org	8080	/team/app	path			README.md			=
+git://[::ffff:192.0.2.1]/srv/app	remote	[::ffff:192.0.2.1]		/srv/app							=
+git://192.0.2.1/srv/app	remote	192.0.2.1		/srv/app							=
+
+# after the separator, nothing needs escaping, even /-/ or /+/ in a branch name
+git://github.com/alfwatt/pantheon/-/feature/-/x	remote	github.com		/alfwatt/pantheon	object	feature/-/x					=
+
+# in the current form, git:+/ starts a path, so a revision starting +/ escapes the + (a reserved character, so %2B stays distinct)
+git:release/+/x	current				object	release/+/x					=
+git:%2B/x	current				object	+/x					=
+git:+	current				object	+					=
+
+# a query and a fragment together
+git:45ae551:src/roman.c?action=open#L10-L20	current				object	45ae551		src/roman.c	action=open	L10-L20	=
+
+# characters git allows but a URL does not are percent-encoded: ^ { } and space; : is fine in a path
+git:+/docs/a%20b.md	current				path			docs/a b.md			=
+git:HEAD%5E	current				object	HEAD^					=
+git:main@%7B1%7D	current				object	main@{1}					=
+git:main:dir/file:with:colons	current				object	main		dir/file:with:colons			=
+
+# hints: on a repository alone, without a value, unknown ones kept, values decoded; + is written %2B so form decoders cannot read it as a space
+git://example.org/team/app?action=reveal	remote	example.org		/team/app					action=reveal		=
+git:45ae551?flag	current				object	45ae551			flag		=
+git:45ae551?action=reveal&x-custom=1	current				object	45ae551			action=reveal&x-custom=1		=
+git:45ae551?branch=feature/x	current				object	45ae551			branch=feature/x		=
+git:45ae551?branch=a%26b	current				object	45ae551			branch=a%26b		=
+git:45ae551?branch=a+b	current				object	45ae551			branch=a%2Bb		git:45ae551?branch=a%2Bb
+
+# a path ending in / is a folder, and without one a file; a line range
+git:+/src	current				path			src			=
+git:+/src/	current				path			src/			=
+git:main:src/	current				object	main		src/			=
+git:///Users/alf/Developer/pantheon/-/45ae551:src/docs/	local			/Users/alf/Developer/pantheon	object	45ae551		src/docs/			=
+git://github.com/alfwatt/pantheon/+/src/?action=open	remote	github.com		/alfwatt/pantheon	path			src/	action=open		=
+git:+/src%2F	current				path			src/			git:+/src/
+git://github.com/alfwatt/pantheon/+/src/roman.c#L42-L43	remote	github.com		/alfwatt/pantheon	path			src/roman.c		L42-L43	=

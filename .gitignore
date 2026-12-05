@@ -1,0 +1,13 @@
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+.DS_Store
+/c/test-git-url
+*.o
+/c/test-git-url-cxx
+/draft-watt-git-uri-scheme.xml
+/draft-watt-git-uri-scheme.txt
+/draft-watt-git-uri-scheme.html
+/compile_flags.txt

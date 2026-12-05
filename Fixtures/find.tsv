@@ -1,0 +1,69 @@
+# git: URLs found in prose, as git_url_find() finds them, one after another.
+#
+# Tab-separated, UTF-8.  Blank lines and lines starting with # are skipped; the first other line is the
+# header, and its column names must be exactly these:
+#
+#   text      a line of prose
+#   matches   the text of each match, in order, separated by " | ", or empty for none
+#   urls      the URL each match is, as git_url_format() prints it, separated the same way
+
+text	matches	urls
+
+# commits as notes name them
+Fixed by git:45ae551.	git:45ae551	git:45ae551
+fixed by git:45ae551 and git:d2fca6d, see issue:42	git:45ae551 | git:d2fca6d	git:45ae551 | git:d2fca6d
+(git:3ebb52b)	git:3ebb52b	git:3ebb52b
+in a list: git:3ebb52b; git:c3a3707!	git:3ebb52b | git:c3a3707	git:3ebb52b | git:c3a3707
+ReportWindow git:fb28c40: the fix	git:fb28c40	git:fb28c40
+
+# a prose range is one URL
+the range git:3ebb52b..git:c3a3707 rewrote it	git:3ebb52b..git:c3a3707	git:3ebb52b..c3a3707
+git:v1.0...git:main	git:v1.0...git:main	git:v1.0...main
+git:3ebb52b..c3a3707	git:3ebb52b..c3a3707	git:3ebb52b..c3a3707
+git://gitlab.com/team/app/-/v1.0..git:main, merged	git://gitlab.com/team/app/-/v1.0..git:main	git://gitlab.com/team/app/-/v1.0..main
+GIT:3ebb52b..Git:c3a3707	GIT:3ebb52b..Git:c3a3707	git:3ebb52b..c3a3707
+
+# only the revision joins a prose range: elsewhere "..git:" ends the match, and the "git:" after ".." doesn't
+# start one
+git:main:a..git:b.txt	git:main:a	git:main:a
+see git:v1:foo..git:v2:foo	git:v1:foo	git:v1:foo
+git:+/a..git:b	git:+/a	git:+/a
+git:main?x=a..git:b	git:main?x=a	git:main?x=a
+git:3ebb52b..git:c3a3707..git:d2fca6d	git:3ebb52b..git:c3a3707	git:3ebb52b..c3a3707
+
+# a possessive 's is prose, not part of the URL
+it's git:main's fault	git:main	git:main
+git:45ae551's parent.	git:45ae551	git:45ae551
+
+# Markdown: code, emphasis, link text and link targets
+`git:45ae551`	git:45ae551	git:45ae551
+**git:45ae551**	git:45ae551	git:45ae551
+_git:45ae551_	git:45ae551	git:45ae551
+[git:45ae551](git://github.com/alfwatt/pantheon/-/45ae551)	git:45ae551 | git://github.com/alfwatt/pantheon/-/45ae551	git:45ae551 | git://github.com/alfwatt/pantheon/-/45ae551
+<git:45ae551>	git:45ae551	git:45ae551
+
+# curly quotes and dashes, which aren't ASCII
+“git:45ae551”—then	git:45ae551	git:45ae551
+
+# remote and local URLs, with paths, folders, hints and anchors
+see git://gitlab.com/team/sub/app/-/main:src/.	git://gitlab.com/team/sub/app/-/main:src/	git://gitlab.com/team/sub/app/-/main:src/
+git://github.com/alfwatt/pantheon/+/src/roman.c#L10-L20, there	git://github.com/alfwatt/pantheon/+/src/roman.c#L10-L20	git://github.com/alfwatt/pantheon/+/src/roman.c#L10-L20
+open git:45ae551?action=reveal&branch=main now	git:45ae551?action=reveal&branch=main	git:45ae551?action=reveal&branch=main
+git:///Users/alf/Developer/pantheon/-/45ae551	git:///Users/alf/Developer/pantheon/-/45ae551	git:///Users/alf/Developer/pantheon/-/45ae551
+git://[::1]/app/-/main	git://[::1]/app/-/main	git://[::1]/app/-/main
+
+# parentheses the URL opens are kept
+git:main:docs/a(b).md)	git:main:docs/a(b).md	git:main:docs/a(b).md
+
+# case: the scheme is case-insensitive, and prints lowercase
+Git:45ae551	Git:45ae551	git:45ae551
+
+# not URLs: the scheme alone, inside a word or another URL, and what doesn't parse
+the `git:` scheme		
+Git: the tool		
+legit:45ae551		
+data:git/commit,45ae551		
+https://example.com/?u=git:45ae551		
+issue:git:45ae551		
+git::README.md		
+git:45ae551:../x		

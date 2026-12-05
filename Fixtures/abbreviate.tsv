@@ -1,0 +1,36 @@
+# The short form of a git: URL, as git_url_abbreviate() prints it, to show as a link's text in prose while the link
+# goes to the full URL: [git:45ae551](git://github.com/alfwatt/pantheon/-/45ae5517ac951c34d3d3fd4a09eb7b1ed5454781).
+#
+# Tab-separated, UTF-8.  Blank lines and lines starting with # are skipped; the first other line is the
+# header, and its column names must be exactly these:
+#
+#   url      the git: URL
+#   abbrev   how many digits a full SHA is cut to; empty for the default, 7
+#   short    the short form
+
+url	abbrev	short
+
+# a full SHA, SHA-1 and SHA-256, in each form
+git://github.com/alfwatt/pantheon/-/45ae5517ac951c34d3d3fd4a09eb7b1ed5454781		git:45ae551
+git:///Users/alf/Developer/pantheon/-/45ae5517ac951c34d3d3fd4a09eb7b1ed5454781		git:45ae551
+git:45ae5517ac951c34d3d3fd4a09eb7b1ed5454781		git:45ae551
+git://github.com/alfwatt/pantheon/-/3ebb52b0123456789abcdef0123456789abcdef0123456789abcdef012345678		git:3ebb52b
+git://github.com/alfwatt/pantheon/-/45ae5517ac951c34d3d3fd4a09eb7b1ed5454781	12	git:45ae5517ac95
+
+# paths and line anchors are kept, hints aren't
+git://github.com/alfwatt/pantheon/-/45ae5517ac951c34d3d3fd4a09eb7b1ed5454781:src/roman.c#L10-L20		git:45ae551:src/roman.c#L10-L20
+git://github.com/alfwatt/pantheon/-/45ae5517ac951c34d3d3fd4a09eb7b1ed5454781?action=reveal&branch=main		git:45ae551
+git://github.com/alfwatt/pantheon/+/src/roman.c#L4		git:+/src/roman.c#L4
+git://gitlab.com/team/sub/app/-/main:src/		git:main:src/
+
+# ranges: each end is cut
+git://github.com/alfwatt/pantheon/-/3ebb52b0123456789abcdef0123456789abcdef0..c3a3707f00112233445566778899aabbccddeeff		git:3ebb52b..c3a3707
+git://github.com/alfwatt/pantheon/-/v1.0...c3a3707f00112233445566778899aabbccddeeff		git:v1.0...c3a3707
+
+# only a full SHA is cut: a short one, a ref, or a branch of hex digits that isn't 40 or 64 long stays
+git://github.com/alfwatt/pantheon/-/45ae5517ac95		git:45ae5517ac95
+git://github.com/alfwatt/pantheon/-/release/2.0		git:release/2.0
+git://github.com/alfwatt/pantheon/-/deadbeefdeadbeef		git:deadbeefdeadbeef
+
+# a repository alone has no short form
+git://github.com/alfwatt/pantheon		git://github.com/alfwatt/pantheon
