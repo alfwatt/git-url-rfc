@@ -7,7 +7,7 @@ description: Write and read `git:` URLs (git:3ebb52b, git:main:src/file.c#L10-L2
 
 A `git:` URL names a repository, an object in it (a commit, branch, tag or range) or a path at a revision, so that
 text can name a commit and an application can open it. The specification is `draft-git-uri-scheme.md` in
-`/Users/alf/Developer/git-url-rfc`; this is how to use it day to day.
+`/Users/alf/Developer/git-uri-rfc`; this is how to use it day to day.
 
 ## The three forms
 
@@ -68,8 +68,8 @@ text can name a commit and an application can open it. The specification is `dra
 
 ## The tool
 
-`git-url` is built from `/Users/alf/Developer/git-url-rfc`. Use the installed one if `command -v git-url` finds it,
-otherwise `/Users/alf/Developer/git-url-rfc/.build/debug/git-url` (`make -C /Users/alf/Developer/git-url-rfc swift`
+`git-url` is built from `/Users/alf/Developer/git-uri-rfc`. Use the installed one if `command -v git-url` finds it,
+otherwise `/Users/alf/Developer/git-uri-rfc/.build/debug/git-url` (`make -C /Users/alf/Developer/git-uri-rfc swift`
 if it's missing). `make install` there prints the plan to install it in `/usr/local/bin`, and `make install GO=YES`
 runs it: installing is the user's call, so suggest it rather than run it. Run `git-url` with no arguments for the current usage rather than relying on this list. Every
 command only reads: nothing is fetched, cloned or checked out. Errors go to stderr as `error: …` with exit 1.

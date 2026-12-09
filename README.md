@@ -1,6 +1,6 @@
-# git-url-rfc <a id="git-url-rfc"></a>
+# git-uri-rfc <a id="git-uri-rfc"></a>
 
-git-url-rfc: the `git:` URL scheme, its RFC, and C and Swift implementations to test it
+git-uri-rfc: the `git:` URL scheme, its RFC, and C and Swift implementations to test it
 
 From [iStumbler Labs](https://istumbler.net/labs/).
 

@@ -1,4 +1,4 @@
-# Builds and tests git-url-rfc: the C library with cc alone, the Swift
+# Builds and tests git-uri-rfc: the C library with cc alone, the Swift
 # package and the Internet-Draft. The app which claims git: URLs is
 # Switchboard, in its own repository.  POSIX make.
 #
