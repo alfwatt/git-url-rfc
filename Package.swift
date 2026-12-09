@@ -4,7 +4,7 @@ import PackageDescription
 
 let package = Package(
     name: "GitURL",
-    platforms: [.macOS(.v14), .iOS(.v17), .visionOS(.v1)],
+    platforms: [.macOS(.v14), .iOS(.v17), .tvOS(.v17), .visionOS(.v1)],
     products: [
         .library(name: "GitURL", targets: ["GitURL"]),
         .executable(name: "git-url", targets: ["git-url"])

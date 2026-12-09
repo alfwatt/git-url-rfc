@@ -59,7 +59,7 @@ tests with `cc` alone, without Swift or Xcode:
 `make` also writes `compile_flags.txt` for clangd from the same flags.
 
 The Swift package needs Swift 6.1 or later, from Xcode 16 or a Linux toolchain. It builds for macOS 14, iOS 17,
-visionOS 1 and Linux; the resolver, which runs `git`, is macOS and Linux only:
+tvOS 17, visionOS 1 and Linux; the resolver, which runs `git`, is macOS and Linux only:
 
     make swift
     make swift-test
